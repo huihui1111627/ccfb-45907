@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>值班升级告警模拟</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🔔</span>
+    <div>
+      <h1>值班升级 · 告警通知模拟</h1>
+      <p class="subtitle" id="window-label">加载中…</p>
+    </div>
+  </div>
+  <div class="scenario-picker">
+    <label>推演策略</label>
+    <select id="preset-select"></select>
+    <button id="rerun-btn" class="btn primary">重新推演</button>
+    <button id="compare-btn" class="btn">三策略对比</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="overview">总览 KPI</button>
+  <button class="tab" data-tab="incidents">告警事件与升级时间线</button>
+  <button class="tab" data-tab="roster">排班日历与检查</button>
+  <button class="tab" data-tab="wakes">夜间叫醒统计</button>
+  <button class="tab" data-tab="config">策略参数</button>
+</nav>
+
+<main>
+  <!-- 总览 -->
+  <section id="tab-overview" class="tab-panel active">
+    <div id="kpi-cards" class="kpi-grid"></div>
+    <div class="panel">
+      <h2>严重告警确认情况</h2>
+      <table id="critical-table"><thead><tr>
+        <th>事件</th><th>团队</th><th>首条告警</th><th>状态</th>
+        <th>确认人</th><th>环节</th><th>确认耗时</th><th>合并告警</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <h2>策略对比（同一份告警与排班，三种策略）</h2>
+      <div id="compare-table"></div>
+    </div>
+  </section>
+
+  <!-- 事件时间线 -->
+  <section id="tab-incidents" class="tab-panel">
+    <div class="toolbar">
+      <input id="inc-filter" type="search" placeholder="搜索事件 / 标题 / 确认人…">
+      <div class="chips" id="sev-chips">
+        <button class="chip active" data-sev="all">全部</button>
+        <button class="chip" data-sev="critical">严重</button>
+        <button class="chip" data-sev="warning">普通</button>
+        <button class="chip" data-sev="info">低级别</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>告警降噪明细（抑制 / 限流 / 合并）</h2>
+      <div id="noise-list"></div>
+    </div>
+    <div id="incident-list" class="incident-list"></div>
+  </section>
+
+  <!-- 排班 -->
+  <section id="tab-roster" class="tab-panel">
+    <div class="panel">
+      <h2>排班日历（按周轮换，叠加临时换班）</h2>
+      <div id="roster-calendar"></div>
+    </div>
+    <div class="panel">
+      <h2>排班与升级链检查 <span class="hint" id="findings-summary"></span></h2>
+      <div id="findings-list"></div>
+    </div>
+    <div class="panel">
+      <h2>人员状态与请假/免打扰</h2>
+      <div id="people-list"></div>
+    </div>
+  </section>
+
+  <!-- 叫醒 -->
+  <section id="tab-wakes" class="tab-panel">
+    <div class="panel">
+      <h2>每个人夜里被叫醒的次数</h2>
+      <p class="hint">“叫醒”= 夜间电话送达且被注意到；电话响了但没接起不计入叫醒，只计入夜间电话。</p>
+      <div id="wake-list"></div>
+    </div>
+  </section>
+
+  <!-- 参数 -->
+  <section id="tab-config" class="tab-panel">
+    <div class="panel">
+      <h2>当前策略参数</h2>
+      <pre id="config-json" class="config-view"></pre>
+      <p class="hint">参数可通过 <code>POST /api/sim</code> 提交自定义配置推演，或修改 <code>data/scenarios.go</code> 后重新构建。</p>
+    </div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden">
+  <div class="drawer-head">
+    <h2 id="drawer-title"></h2>
+    <button id="drawer-close" class="btn">关闭</button>
+  </div>
+  <div id="drawer-body" class="drawer-body"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
